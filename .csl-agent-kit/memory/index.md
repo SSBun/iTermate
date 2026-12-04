@@ -2,7 +2,7 @@
 schema: csl-memory-index/v4
 formatVersion: 5
 scope: project
-generation: 3a6b10c9e5501fb89d673df38ee23401d12163a96ef757a19f3785be19a9ba59
+generation: fc55d9727c519cf1ab8e3abefae36a17072f45618d27b7626dcd7618789985a6
 count: 18
 entries: entries
 ---
@@ -39,19 +39,19 @@ sha256: c2d7039a9f71984cab5e949e1a9999a8dcd71be8b2cf051fcb769567d568ce05
 
 项目基础信息的适用条件、实现边界及复查要点。
 
-sha256: 6e56a670711e7cb4f331c8714eb73ef9657b7b137b5c8365085133e765e755ae
+sha256: 7fcb50f0ea793e74e37eaf799a49a66b2394b54afc0066bd43d347e07ac20f3b
 
 ## [动态标题与视图刷新](entries/dynamic-titles.md)
 
 动态标题与视图刷新的适用条件、实现边界及复查要点。
 
-sha256: d4af77508a6775f3cfa7a8b3fc4392a1236ee7d25854ee464b42311ddf403435
+sha256: fe885c5537840bfd0a149c48b63cd906fd44ef1ed4f10d0024e5d7964a280aa1
 
 ## [通用经验](entries/lessons.md)
 
-项目内源码交付、安装与运行边界、回复分类回归方法及Decision固定集实测，以及macOS界面和通知验证经验。
+项目内源码交付、安装与运行边界、公开发布与 Sparkle 核验、回复分类回归、Decision 固定集实测及 macOS 界面和通知验证经验。
 
-sha256: 5d6fba3e8b0229938eef5b4d542f242ffb3c71354a3bcdcc78725134a068aae1
+sha256: e1b9f5b3c8e2c3c4f31ba6affc57b95685023ec0ad13d16a8a566954cc739b4b
 
 ## [AI模型、问题判断与标题](entries/local-model.md)
 
@@ -111,7 +111,7 @@ sha256: dbe8045ec8f48f3246338f3bf711d1e2f609b3b2102bc82e93655c8951095f39
 
 最近7个UTC自然日的用户意图与必要背景；不是执行授权。
 
-sha256: 448d4cd5301225fe902db138a1ded54a0f05c3b4bbee3f1229b997fe0b99019b
+sha256: 2cd4ef3ccccaecbe58c31ec4f4a7e1fb5d64bd4fdca9a99af81f04bbbe6342c7
 
 ## [视觉设计与资源验收](entries/visual-design.md)
 

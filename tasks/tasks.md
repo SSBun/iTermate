@@ -1,5 +1,17 @@
 # 任务索引
 
+- [以原生组件优化 shadcn 风格界面](tasks/native-shadcn-ui.md) — Pending (2026-12-04 11:38)
+
+- [安装 e2e macOS 客户端测试工具](tasks/install-e2e-macos.md) — Completed (2026-12-04 10:23)
+
+- [采用纸感海报并保存全局图片风格 SOP](tasks/adopt-paper-poster-and-image-style.md) — Completed (2026-12-01 16:44)
+
+- [生成四款 iTermate 宣传海报](tasks/generate-four-promotion-posters.md) — Completed (2026-12-01 16:15)
+
+- [修复记忆后台事件冲突并恢复维护](tasks/fix-memory-maintenance-conflict.md) — Completed (2026-11-30 10:35)
+
+- [核验并迁移项目新版记忆系统](tasks/migrate-project-memory.md) — Completed (2026-11-30 10:30)
+
 - [提交全部本地改动并发布 iTermate 补丁版](tasks/release-v082.md) — In Progress (2026-11-23 10:52)
 
 - [为浮动会话面板控件添加悬停提示](tasks/panel-control-tooltips.md) — Completed (2026-11-20 14:28)

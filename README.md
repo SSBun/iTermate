@@ -1,5 +1,7 @@
 <div align="center">
 
+<img src="docs/images/itermate-poster.png" alt="iTermate：iTerm2 原生 macOS 伴随面板的纸感插画宣传海报" width="100%">
+
 # iTermate
 
 **专用于 iTerm2 Session 的原生 macOS 伴随面板。**
