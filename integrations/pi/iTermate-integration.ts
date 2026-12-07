@@ -1193,6 +1193,11 @@ export default function (pi: ExtensionAPI): void {
   let unsubscribeChildStatus: (() => void) | undefined;
   let archiveEndpoint: ReturnType<typeof startArchiveEndpoint> | undefined;
   let taskSummary: string | undefined;
+  let rexTitlesActive = false;
+
+  function canUpdateTitle(): boolean {
+    return rexTitlesActive || Boolean(active && archiveEndpoint && !archiveEndpoint.isClosing());
+  }
   let summaryRequest: AbortController | undefined;
   let summaryTimer: ReturnType<typeof setTimeout> | undefined;
   let completedExcerpt: string | undefined;
@@ -1220,10 +1225,10 @@ export default function (pi: ExtensionAPI): void {
 
   function scheduleTaskSummary(ctx: ExtensionContext, delay = 1500): void {
     clearTimeout(summaryTimer);
-    if (!active || !archiveEndpoint || archiveEndpoint.isClosing()) return;
+    if (!canUpdateTitle()) return;
     summaryTimer = setTimeout(() => {
       summaryTimer = undefined;
-      if (!active || !archiveEndpoint || archiveEndpoint.isClosing()) return;
+      if (!canUpdateTitle()) return;
       // Session startup and tree navigation can still be busy while their event runs.
       // Waiting here never invokes a model or changes the Agent's lifecycle status.
       if (agentRunning || !ctx.isIdle() || promptOpen || ctx.hasPendingMessages()) {
@@ -1240,7 +1245,7 @@ export default function (pi: ExtensionAPI): void {
   async function updateTaskSummary(
     ctx: ExtensionContext, force = false, signal?: AbortSignal,
   ): Promise<string | undefined> {
-    if (!active || !archiveEndpoint || archiveEndpoint.isClosing()
+    if (!canUpdateTitle()
       || agentRunning || !ctx.isIdle() || promptOpen || ctx.hasPendingMessages()) {
       if (force) throw new Error("Pi is busy. Retry when idle.");
       return;
@@ -1268,7 +1273,7 @@ export default function (pi: ExtensionAPI): void {
     const leafID = ctx.sessionManager.getLeafId();
     try {
       const summary = await summarizeTask(ctx, excerpt, request.signal);
-      if (request.signal.aborted || summaryRequest !== request || !active || agentRunning
+      if (request.signal.aborted || summaryRequest !== request || !canUpdateTitle() || agentRunning
         || !ctx.isIdle() || ctx.hasPendingMessages() || archiveEndpoint?.isClosing()
         || (!force && !taskSummary && !shouldFillMissingTitles())
         || ctx.sessionManager.getSessionId() !== sessionID || ctx.sessionManager.getLeafId() !== leafID) {
@@ -1277,10 +1282,20 @@ export default function (pi: ExtensionAPI): void {
       taskSummary = summary;
       completedExcerpt = excerpt;
       archiveEndpoint?.publish();
+      if (process.env.REX_BLOCK) {
+        // 标题作为独立参数传入，不执行模型生成的 shell 内容。
+        await new Promise<void>(resolve => {
+          execFile("/bin/sh", [join(homedir(), "Library/Application Support/iTermate/integrations/rex-title.sh"), summary],
+            { signal: request.signal, timeout: 8000, killSignal: "SIGKILL", maxBuffer: 16384 }, error => {
+              if (error && !request.signal.aborted) console.warn("iTermate: Rex 标签页标题更新失败，请检查 Rex CLI 和集成脚本。");
+              resolve();
+            });
+        });
+      }
       return summary;
     } catch (error) {
       if (force) {
-        if (!request.signal.aborted && summaryRequest === request && active
+        if (!request.signal.aborted && summaryRequest === request && canUpdateTitle()
           && ctx.sessionManager.getSessionId() === sessionID) {
           recordTitleGenerationFailure(
             error instanceof SummaryGenerationError ? error.reason : "session_changed",
@@ -1291,7 +1306,7 @@ export default function (pi: ExtensionAPI): void {
         throw error;
       }
       // Cancellation/supersession belongs to the next lifecycle event, not a failed model call.
-      if (request.signal.aborted || summaryRequest !== request || !active
+      if (request.signal.aborted || summaryRequest !== request || !canUpdateTitle()
         || ctx.sessionManager.getSessionId() !== sessionID) return;
       const retry = summaryAttempts < 2;
       const reason = error instanceof SummaryGenerationError
@@ -1477,6 +1492,7 @@ export default function (pi: ExtensionAPI): void {
     cancelSummary(true);
     context = ctx;
     active = ctx.mode === "tui" && Boolean(iTermSessionID());
+    rexTitlesActive = ctx.mode === "tui" && Boolean(process.env.REX_BLOCK);
     baseStatus = "idle";
     completionId = randomUUID();
     completedAt = undefined;
@@ -1561,6 +1577,9 @@ export default function (pi: ExtensionAPI): void {
     replyPending = !usesModelForQuestions() && needsReply(lastAssistantText);
   });
   pi.on("agent_settled", (event, ctx) => {
+    if (rexTitlesActive && ctx.isIdle() && !event.aborted && !agentFailed && lastAssistantText) {
+      scheduleTaskSummary(ctx);
+    }
     if (!active || !ctx.isIdle()) return;
     cancelQuestion();
     agentRunning = false;
@@ -1594,7 +1613,7 @@ export default function (pi: ExtensionAPI): void {
     return publish();
   });
   pi.on("ui_prompt_start", (event, ctx) => {
-    if (!active || ctx.mode !== "tui" || event.kind === "custom") return;
+    if ((!active && !rexTitlesActive) || ctx.mode !== "tui" || event.kind === "custom") return;
     promptOpen = true;
     return publish();
   });
@@ -1614,6 +1633,7 @@ export default function (pi: ExtensionAPI): void {
     return publish();
   });
   pi.on("session_shutdown", () => {
+    rexTitlesActive = false;
     cancelQuestion();
     cancelSummary(true);
     archiveEndpoint?.stop();

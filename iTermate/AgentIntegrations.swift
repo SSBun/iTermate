@@ -72,6 +72,7 @@ final class AgentIntegrationManager: ObservableObject {
                 try installPi()
             case (.pi, false):
                 try removeIfPresent(at: piExtensionURL)
+                try removeIfPresent(at: rexTitleScriptURL)
             case (.codex, _):
                 return
             default:
@@ -97,17 +98,14 @@ final class AgentIntegrationManager: ObservableObject {
             guard let piResourceURL else {
                 throw IntegrationError.missingResource("Pi integration")
             }
+            try installRexTitleScript()
             guard
                 try Data(contentsOf: piResourceURL)
                     != Data(contentsOf: piExtensionURL)
             else {
                 return
             }
-            try installResource(
-                from: piResourceURL,
-                to: piExtensionURL,
-                permissions: 0o600
-            )
+            try installResource(from: piResourceURL, to: piExtensionURL, permissions: 0o600)
             errors[.pi] = nil
         } catch {
             errors[.pi] = error.localizedDescription
@@ -178,10 +176,23 @@ final class AgentIntegrationManager: ObservableObject {
         integrationDirectoryURL.appendingPathComponent("iTermate-hook.py")
     }
 
+    private var rexTitleScriptURL: URL {
+        integrationDirectoryURL.appendingPathComponent("rex-title.sh")
+    }
+
+    private func installRexTitleScript() throws {
+        guard let piResourceURL else {
+            throw IntegrationError.missingResource("Pi integration")
+        }
+        let source = piResourceURL.deletingLastPathComponent().appendingPathComponent("rex-title.sh")
+        try installResource(from: source, to: rexTitleScriptURL, permissions: 0o600)
+    }
+
     private func installPi() throws {
         guard let piResourceURL else {
             throw IntegrationError.missingResource("Pi integration")
         }
+        try installRexTitleScript()
         try installResource(from: piResourceURL, to: piExtensionURL, permissions: 0o600)
     }
 

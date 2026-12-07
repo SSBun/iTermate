@@ -1,5 +1,7 @@
 # 任务索引
 
+- [后台生成标题支持 Rex 标签页](tasks/rex-background-titles.md) — Completed (2026-12-07 10:54)
+
 - [以原生组件优化 shadcn 风格界面](tasks/native-shadcn-ui.md) — Pending (2026-12-04 11:38)
 
 - [安装 e2e macOS 客户端测试工具](tasks/install-e2e-macos.md) — Completed (2026-12-04 10:23)

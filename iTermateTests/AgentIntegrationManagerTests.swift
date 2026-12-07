@@ -169,6 +169,11 @@ private struct Fixture {
         try FileManager.default.createDirectory(at: resources, withIntermediateDirectories: true)
         piResourceURL = resources.appendingPathComponent("iTermate-integration.ts")
         try "pi integration".write(to: piResourceURL, atomically: true, encoding: .utf8)
+        try "#!/bin/sh\nexit 0\n".write(
+            to: resources.appendingPathComponent("rex-title.sh"),
+            atomically: true,
+            encoding: .utf8
+        )
         testCase.addTeardownBlock {
             try? FileManager.default.removeItem(at: directory)
         }
