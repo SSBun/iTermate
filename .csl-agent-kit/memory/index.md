@@ -2,7 +2,7 @@
 schema: csl-memory-index/v4
 formatVersion: 5
 scope: project
-generation: fc55d9727c519cf1ab8e3abefae36a17072f45618d27b7626dcd7618789985a6
+generation: c0dcea8b3403965432ba4ce5af4aee986dfae959418c1f131fbec09b755f0bcf
 count: 18
 entries: entries
 ---
@@ -25,9 +25,9 @@ sha256: 95d647a08df03fd5c6362e58e80ec080687a6c76ac7f699f839473adab94daf9
 
 ## [Bridge重连与状态恢复](entries/bridge-recovery.md)
 
-Bridge重连与状态恢复的适用条件、实现边界及复查要点。
+Bridge重连、单实例锁与 socket 故障诊断，以及会话状态恢复的实现边界和复查要点。
 
-sha256: b5e316fbd788264c23b45fac4364e203ced6955eb8aed78e17c48b8ba17338d8
+sha256: e2620582b03e3e464cedbb7c2ae2c8e8d7b6d88a05d37ab89e7ab7115af0dd51
 
 ## [配置与用户意图](entries/configuration.md)
 
@@ -91,9 +91,9 @@ sha256: b87e1ed291b7dd605ed75c0b5be88e32cf8c5ca7ca8350f147bb6c7aab5de091
 
 ## [数据源与会话导航](entries/session-navigation.md)
 
-数据源与会话导航的适用条件、实现边界及复查要点。
+iTerm2 数据源、会话导航与 Pi 状态边界，以及 Rex 后台标题的独立启用和标签页定位。
 
-sha256: b262839ab68cdaca4eb479620e5072d8ce0eaf257b7996140d66c58879ad640e
+sha256: 294bf19326c5bd68d33bc204007f7ae3338af424a53b2e223a0e4bc30eaa157e
 
 ## [会话列表与状态展示](entries/session-ui.md)
 
@@ -105,16 +105,16 @@ sha256: fba1786426620d8b74a4677693562b8a2b455c0068ed2a48418a93bb2351cdce
 
 工程与系统集成的适用条件、实现边界及复查要点。
 
-sha256: dbe8045ec8f48f3246338f3bf711d1e2f609b3b2102bc82e93655c8951095f39
+sha256: c2d308707a9a52aca7fb2cdf3ca67ce11edd4567abe48dd04f2d9160f257615b
 
 ## [近期上下文](entries/temp.md)
 
 最近7个UTC自然日的用户意图与必要背景；不是执行授权。
 
-sha256: 2cd4ef3ccccaecbe58c31ec4f4a7e1fb5d64bd4fdca9a99af81f04bbbe6342c7
+sha256: 055c81fb3596cbdfcccac826de41509dddfeda37bcbde7ba44e4549aa3d676ed
 
 ## [视觉设计与资源验收](entries/visual-design.md)
 
 具象参考与图像生成确认边界、菜单栏资源尺寸、原生 macOS 界面及视觉验收经验。
 
-sha256: da47630aa5cf05d2bdbc84a174a89535e2e12463d9165c583a3a5c8d518e5aaf
+sha256: 5f04c8924b06fd2f08f595c24fb74d061985977ed9aa475192853df5e414ab1a

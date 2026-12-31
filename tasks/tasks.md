@@ -1,8 +1,14 @@
 # 任务索引
 
+- [修复回退后 Bridge 连接失败](tasks/fix-bridge-after-rollback.md) — Completed (2026-12-07 14:27)
+
+- [恢复原有 SwiftUI 界面](tasks/restore-original-swiftui.md) — Completed (2026-12-07 14:15)
+
+- [修复 mise Node 切换后 venom-cli 命令不可用](tasks/fix-venom-mise-entry.md) — Completed (2026-12-07 11:18)
+
 - [后台生成标题支持 Rex 标签页](tasks/rex-background-titles.md) — Completed (2026-12-07 10:54)
 
-- [以原生组件优化 shadcn 风格界面](tasks/native-shadcn-ui.md) — Pending (2026-12-04 11:38)
+- [以原生组件优化 shadcn 风格界面](tasks/native-shadcn-ui.md) — Completed (2026-12-04 11:49)
 
 - [安装 e2e macOS 客户端测试工具](tasks/install-e2e-macos.md) — Completed (2026-12-04 10:23)
 

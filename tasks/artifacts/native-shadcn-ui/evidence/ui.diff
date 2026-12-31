@@ -1,0 +1,322 @@
+diff --git a/iTermate/SettingsViews.swift b/iTermate/SettingsViews.swift
+index 0d3b0b0..bd0328a 100644
+--- a/iTermate/SettingsViews.swift
++++ b/iTermate/SettingsViews.swift
+@@ -6,6 +6,49 @@ import Sparkle
+ import SwiftUI
+ import UserNotifications
+ 
++/// Native equivalents of shadcn/ui's neutral surface, border, and radius tokens.
++enum InterfaceTheme {
++    static let controlRadius: CGFloat = 6
++    static let cardRadius: CGFloat = 10
++    static let panelRadius: CGFloat = 14
++    static let border = Color(nsColor: .separatorColor).opacity(0.55)
++    static let muted = Color.primary.opacity(0.045)
++}
++
++struct InterfaceCard: ViewModifier {
++    func body(content: Content) -> some View {
++        content
++            .padding(12)
++            .background(InterfaceTheme.muted, in: RoundedRectangle(cornerRadius: InterfaceTheme.cardRadius))
++            .overlay {
++                RoundedRectangle(cornerRadius: InterfaceTheme.cardRadius)
++                    .strokeBorder(InterfaceTheme.border, lineWidth: 1)
++                    .allowsHitTesting(false)
++            }
++    }
++}
++
++struct InterfaceButtonStyle: ButtonStyle {
++    @Environment(\.isEnabled) private var isEnabled
++
++    func makeBody(configuration: Configuration) -> some View {
++        configuration.label
++            .font(.system(size: 12, weight: .medium))
++            .padding(.horizontal, 10)
++            .frame(minHeight: 28)
++            .background(
++                Color.primary.opacity(configuration.isPressed ? 0.1 : 0.035),
++                in: RoundedRectangle(cornerRadius: InterfaceTheme.controlRadius)
++            )
++            .overlay {
++                RoundedRectangle(cornerRadius: InterfaceTheme.controlRadius)
++                    .strokeBorder(InterfaceTheme.border, lineWidth: 1)
++                    .allowsHitTesting(false)
++            }
++            .opacity(isEnabled ? 1 : 0.45)
++    }
++}
++
+ private enum PanelFontDefaults {
+     static let name = "system"
+     static let size: CGFloat = 13
+@@ -680,7 +723,32 @@ struct OpenSettingsButton<Label: View>: View {
+     }
+ }
+ 
++private enum SettingsSection: String, CaseIterable, Identifiable {
++    case general = "General"
++    case agents = "Agents"
++    case ai = "AI"
++    case statusAnimation = "Status Animation"
++    case archives = "Archives"
++    case statistics = "Statistics"
++    case about = "About"
++
++    var id: Self { self }
++
++    var symbol: String {
++        switch self {
++        case .general: "gearshape"
++        case .agents: "terminal"
++        case .ai: "brain"
++        case .statusAnimation: "waveform.path"
++        case .archives: "archivebox"
++        case .statistics: "chart.bar"
++        case .about: "info.circle"
++        }
++    }
++}
++
+ struct SettingsView: View {
++    @State private var selectedSection: SettingsSection? = .general
+     @ObservedObject var store: ItermStore
+     @ObservedObject var settings: AppSettings
+     @ObservedObject var localModel: LocalLLMService
+@@ -689,44 +757,66 @@ struct SettingsView: View {
+     let updater: SPUUpdater
+ 
+     var body: some View {
+-        TabView {
+-            GeneralSettingsView(settings: settings, shortcut: finishedSessionShortcut)
+-                .tabItem {
+-                    Label("General", systemImage: "gearshape")
++        HStack(spacing: 0) {
++            VStack(alignment: .leading, spacing: 16) {
++                VStack(alignment: .leading, spacing: 4) {
++                    Text("iTermate")
++                        .font(.system(size: 16, weight: .semibold))
++                    Text("Settings")
++                        .font(.caption)
++                        .foregroundStyle(.secondary)
+                 }
+-
+-            AgentSettingsView()
+-                .tabItem {
+-                    Label("Agents", systemImage: "terminal")
++                .padding(.horizontal, 12)
++                .padding(.top, 20)
++
++                List(SettingsSection.allCases, selection: $selectedSection) { section in
++                    Label(section.rawValue, systemImage: section.symbol)
++                        .font(.system(size: 12, weight: .medium))
++                        .padding(.vertical, 5)
++                        .tag(section)
+                 }
++                .listStyle(.sidebar)
++                .scrollContentBackground(.hidden)
++            }
++            .frame(width: 172)
++            .background(InterfaceTheme.muted)
+ 
+-            AISettingsView(local: localModel, models: aiModels)
+-                .tabItem {
+-                    Label("AI", systemImage: "brain")
+-                }
++            Divider()
+ 
+-            StatusAnimationSettingsView(settings: settings)
+-                .tabItem {
+-                    Label("Status Animation", systemImage: "waveform.path")
+-                }
++            VStack(alignment: .leading, spacing: 0) {
++                Text((selectedSection ?? .general).rawValue)
++                    .font(.system(size: 20, weight: .semibold))
++                    .padding(.horizontal, 20)
++                    .padding(.vertical, 18)
++                Divider()
++                sectionContent
++                    .frame(maxWidth: .infinity, maxHeight: .infinity)
++            }
++            .frame(maxWidth: .infinity, maxHeight: .infinity)
++        }
++        .tint(settings.accentColor)
++        .frame(width: 820, height: 580)
++        .background(Color(nsColor: .windowBackgroundColor))
++    }
+ 
++    @ViewBuilder
++    private var sectionContent: some View {
++        switch selectedSection ?? .general {
++        case .general:
++            GeneralSettingsView(settings: settings, shortcut: finishedSessionShortcut)
++        case .agents:
++            AgentSettingsView()
++        case .ai:
++            AISettingsView(local: localModel, models: aiModels)
++        case .statusAnimation:
++            StatusAnimationSettingsView(settings: settings)
++        case .archives:
+             PiArchivesSettingsView(archives: store.piArchives, store: store)
+-                .tabItem {
+-                    Label("Archives", systemImage: "archivebox")
+-                }
+-
++        case .statistics:
+             StatisticsSettingsView(store: store)
+-                .tabItem {
+-                    Label("Statistics", systemImage: "chart.bar")
+-                }
+-
++        case .about:
+             AboutSettingsView(updater: updater)
+-                .tabItem {
+-                    Label("About", systemImage: "info.circle")
+-                }
+         }
+-        .tint(settings.accentColor)
+-        .frame(width: 640, height: 520)
+     }
+ }
+ 
+@@ -1214,11 +1304,10 @@ struct StatusMenuView: View {
+                     .font(.caption)
+                     .foregroundStyle(.secondary)
+             }
+-            .padding(.vertical, 2)
+-
+-            Divider()
++            .modifier(InterfaceCard())
+ 
+             StatusMenuSessionsView(store: store, archives: store.piArchives)
++                .modifier(InterfaceCard())
+ 
+             Divider()
+ 
+@@ -1245,6 +1334,7 @@ struct StatusMenuView: View {
+                     NSApplication.shared.terminate(nil)
+                 }
+             }
++            .buttonStyle(InterfaceButtonStyle())
+         }
+         .padding(16)
+         .tint(settings.accentColor)
+diff --git a/iTermate/StatusMenuSessionsView.swift b/iTermate/StatusMenuSessionsView.swift
+index 04d295a..05a9ede 100644
+--- a/iTermate/StatusMenuSessionsView.swift
++++ b/iTermate/StatusMenuSessionsView.swift
+@@ -76,14 +76,16 @@ struct StatusMenuSessionsView: View {
+                                 .foregroundStyle(.secondary)
+                                 .monospacedDigit()
+                         }
+-                        .font(.caption)
++                        .font(.system(size: 11, weight: .medium))
++                        .foregroundStyle(filter == candidate ? .primary : .secondary)
+                         .frame(maxWidth: .infinity)
+                         .padding(.vertical, 7)
+                         .contentShape(Rectangle())
+                         .background {
+                             if filter == candidate {
+-                                RoundedRectangle(cornerRadius: 6)
+-                                    .fill(.primary.opacity(0.09))
++                                RoundedRectangle(cornerRadius: InterfaceTheme.controlRadius)
++                                    .fill(Color(nsColor: .controlBackgroundColor))
++                                    .shadow(color: .black.opacity(0.08), radius: 1, y: 1)
+                             }
+                         }
+                     }
+@@ -93,7 +95,12 @@ struct StatusMenuSessionsView: View {
+                 }
+             }
+             .padding(3)
+-            .background(.quaternary.opacity(0.4), in: RoundedRectangle(cornerRadius: 9))
++            .background(InterfaceTheme.muted, in: RoundedRectangle(cornerRadius: 9))
++            .overlay {
++                RoundedRectangle(cornerRadius: 9)
++                    .strokeBorder(InterfaceTheme.border, lineWidth: 1)
++                    .allowsHitTesting(false)
++            }
+ 
+             HStack {
+                 Text("\(visibleSessions.count) sessions")
+diff --git a/iTermate/iTermateApp.swift b/iTermate/iTermateApp.swift
+index 5c7e98c..5d93df1 100644
+--- a/iTermate/iTermateApp.swift
++++ b/iTermate/iTermateApp.swift
+@@ -470,6 +470,13 @@ private struct PanelContent: View {
+                 .accessibilityLabel("Refresh sessions")
+                 groupingMenu
+             }
++            .padding(.bottom, 10)
++            .overlay(alignment: .bottom) {
++                Rectangle()
++                    .fill(InterfaceTheme.border)
++                    .frame(height: 1)
++                    .allowsHitTesting(false)
++            }
+ 
+             switch store.connectionState {
+             case .connecting:
+@@ -497,6 +504,17 @@ private struct PanelContent: View {
+                 settingsButton
+                     .help("Open iTermate settings")
+                 Spacer()
++                Text("iTerm2 companion")
++                    .font(panelFont(0.75))
++                    .foregroundStyle(.tertiary)
++                    .lineLimit(1)
++            }
++            .padding(.top, 10)
++            .overlay(alignment: .top) {
++                Rectangle()
++                    .fill(InterfaceTheme.border)
++                    .frame(height: 1)
++                    .allowsHitTesting(false)
+             }
+         }
+         .font(panelFont())
+@@ -506,8 +524,9 @@ private struct PanelContent: View {
+             panelBackground
+         }
+         .overlay {
+-            RoundedRectangle(cornerRadius: 12)
+-                .stroke(.separator.opacity(0.5), lineWidth: 1)
++            RoundedRectangle(cornerRadius: InterfaceTheme.panelRadius)
++                .strokeBorder(InterfaceTheme.border, lineWidth: 1)
++                .allowsHitTesting(false)
+         }
+         .overlay {
+             ActiveHoverRegion { isHovered in
+@@ -518,7 +537,7 @@ private struct PanelContent: View {
+                 }
+             }
+         }
+-        .clipShape(RoundedRectangle(cornerRadius: 12))
++        .clipShape(RoundedRectangle(cornerRadius: InterfaceTheme.panelRadius))
+         .padding(1)
+         .tint(settings.accentColor)
+         .environment(\.colorScheme, effectiveColorScheme)
+@@ -1196,10 +1215,18 @@ private struct PanelContent: View {
+         .padding(.trailing, 4)
+         .background(
+             item.isFocused
+-                ? settings.accentColor.opacity(0.14)
+-                : Color.secondary.opacity(hoveredSessionID == item.id ? 0.05 : 0)
++                ? settings.accentColor.opacity(0.1)
++                : Color.primary.opacity(hoveredSessionID == item.id ? 0.045 : 0)
+         )
+-        .clipShape(RoundedRectangle(cornerRadius: 7))
++        .clipShape(RoundedRectangle(cornerRadius: InterfaceTheme.controlRadius))
++        .overlay {
++            RoundedRectangle(cornerRadius: InterfaceTheme.controlRadius)
++                .strokeBorder(
++                    item.isFocused ? settings.accentColor.opacity(0.3) : .clear,
++                    lineWidth: 1
++                )
++                .allowsHitTesting(false)
++        }
+         .contextMenu {
+             let terminal = store.terminalApp ?? .iTerm2
+             let observedSession = store.lifecycleWindows.flatMap(\.tabs).flatMap(\.sessions)
